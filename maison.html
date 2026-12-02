@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14121f">
+<title>Ma Maison</title>
+<style>
+  :root{
+    --bg:#14121f; --card:rgba(255,255,255,.07); --line:rgba(255,255,255,.12);
+    --text:#f4f1ff; --muted:#a9a3c4; --accent:#ff7a6b; --accent2:#ffb86b; --ok:#5fe3b0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; min-height:100vh; color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(900px 500px at 90% -10%, rgba(255,122,107,.25), transparent 60%),
+      radial-gradient(700px 500px at -10% 20%, rgba(95,227,176,.15), transparent 60%),
+      var(--bg);
+    padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:560px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;padding:28px 4px 18px}
+  h1{margin:0;font-size:28px;letter-spacing:-.5px}
+  h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .ring{position:relative;width:76px;height:76px;flex:none}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .t{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  #form{display:flex;flex-direction:column;gap:10px;padding:14px;margin-bottom:12px}
+  .row{display:flex;gap:10px}
+  input,select{
+    width:100%;background:rgba(0,0,0,.25);border:1px solid var(--line);color:var(--text);
+    border-radius:14px;padding:13px 14px;font-size:16px;outline:none;font-family:inherit;min-width:0
+  }
+  input:focus,select:focus{border-color:var(--accent)}
+  option{color:#000}
+  .btn{
+    border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:600;cursor:pointer;
+    color:#1a1020;background:linear-gradient(90deg,var(--accent),var(--accent2));font-family:inherit
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line)}
+  details.card{padding:12px 14px;margin-bottom:14px}
+  summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  .foyer{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .person{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 12px;font-size:14px}
+  .person button{background:none;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:0 6px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--muted);
+    padding:8px 13px;border-radius:999px;font-size:14px;cursor:pointer;font-family:inherit
+  }
+  .chip.on{background:var(--text);color:#1a1020;border-color:var(--text);font-weight:600}
+  ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  li{display:flex;align-items:center;gap:12px;padding:12px 14px;animation:in .25s ease}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .check{
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--muted);background:transparent;
+    flex:none;cursor:pointer;display:grid;place-items:center;color:transparent;font-size:15px;padding:0
+  }
+  li.done .check{background:var(--ok);border-color:var(--ok);color:#06241a}
+  .txt{flex:1;min-width:0}
+  .txt b{display:block;font-weight:500;font-size:16px;word-break:break-word}
+  .txt small{color:var(--muted);font-size:13px}
+  li.done .txt b{text-decoration:line-through;color:var(--muted)}
+  .del{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer;padding:6px}
+  .empty{text-align:center;color:var(--muted);padding:34px 10px}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  .tools .btn{flex:1 1 auto}
+  .note{color:var(--muted);font-size:12.5px;text-align:center;margin-top:18px;line-height:1.5}
+  .toast{
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,40px);
+    background:#fff;color:#1a1020;padding:11px 18px;border-radius:999px;font-weight:600;font-size:14px;
+    opacity:0;transition:.3s;pointer-events:none
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Ma <span>Maison</span></h1>
+      <div class="sub">Tout est enregistré sur cet appareil</div>
+    </div>
+    <div class="ring">
+      <svg width="76" height="76" viewBox="0 0 76 76">
+        <circle cx="38" cy="38" r="32" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8"/>
+        <circle id="arc" cx="38" cy="38" r="32" fill="none" stroke="url(#g)" stroke-width="8" stroke-linecap="round" stroke-dasharray="201.06" stroke-dashoffset="201.06" style="transition:stroke-dashoffset .5s"/>
+        <defs><linearGradient id="g"><stop offset="0" stop-color="#ff7a6b"/><stop offset="1" stop-color="#ffb86b"/></linearGradient></defs>
+      </svg>
+      <div class="t" id="count">0/0</div>
+    </div>
+  </header>
+
+  <div class="card" id="form">
+    <input id="text" placeholder="Nouvelle tâche (ex. passer l'aspirateur)" maxlength="120">
+    <div class="row">
+      <select id="room"></select>
+      <select id="who"></select>
+    </div>
+    <div class="row">
+      <select id="repeat">
+        <option value="none">Une seule fois</option>
+        <option value="daily">🔁 Chaque jour</option>
+        <option value="weekly">🔁 Chaque semaine</option>
+        <option value="monthly">🔁 Chaque mois</option>
+      </select>
+      <button class="btn" type="button" id="add" style="flex:0 0 40%">Ajouter</button>
+    </div>
+  </div>
+
+  <details class="card" id="foyerBox">
+    <summary id="foyerTitle">👥 Foyer</summary>
+    <div class="row" style="margin-top:12px">
+      <input id="newPerson" placeholder="Prénom" maxlength="20">
+      <button class="btn ghost" type="button" id="addPerson" style="flex:0 0 auto">Ajouter</button>
+    </div>
+    <div class="foyer" id="foyer"></div>
+  </details>
+
+  <div class="chips" id="chips"></div>
+  <div class="chips" id="peopleChips"></div>
+  <ul id="list"></ul>
+
+  <div class="tools">
+    <button class="btn ghost" id="export">⬇ Sauvegarder</button>
+    <button class="btn ghost" id="import">⬆ Restaurer</button>
+    <button class="btn ghost" id="reset">↺ Tout décocher</button>
+  </div>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+  <p class="note">Tes données sont gardées dans ton navigateur, sur cet appareil uniquement.<br>Utilise « Sauvegarder » de temps en temps pour garder une copie.</p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ROOMS = [
+  ["Cuisine","🍳"],["Salon","🛋️"],["Chambre","🛏️"],
+  ["Salle de bain","🛁"],["Courses","🛒"],["Autre","✨"]
+];
+const REPEATS = { none:"", daily:"chaque jour", weekly:"chaque semaine", monthly:"chaque mois" };
+const KEY = "maison-v1";
+let tasks = [];
+let people = [];
+let roomFilter = "Toutes";
+let whoFilter = "Tous";
+
+const $ = id => document.getElementById(id);
+const emoji = r => (ROOMS.find(x => x[0] === r) || ["","✨"])[1];
+
+/* ---------- périodes (pour la remise à zéro des tâches récurrentes) ---------- */
+function pad(n){ return String(n).padStart(2,"0"); }
+function dayKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function periodKey(repeat, date){
+  const d = date || new Date();
+  if (repeat === "daily") return dayKey(d);
+  if (repeat === "weekly"){
+    const m = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); // lundi de la semaine
+    return "S" + dayKey(m);
+  }
+  if (repeat === "monthly") return d.getFullYear()+"-"+pad(d.getMonth()+1);
+  return null;
+}
+function refreshRecurring(){
+  let changed = false;
+  tasks.forEach(t => {
+    if (t.repeat !== "none" && t.done && t.doneKey !== periodKey(t.repeat)){
+      t.done = false; t.doneKey = null; changed = true;
+    }
+  });
+  if (changed) save();
+}
+
+/* ---------- stockage ---------- */
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (Array.isArray(d)){ tasks = d; }                    // ancien format
+    else if (d && typeof d === "object"){
+      tasks = Array.isArray(d.tasks) ? d.tasks : [];
+      people = Array.isArray(d.people) ? d.people : [];
+    }
+  }catch(e){ tasks = []; people = []; }
+  tasks = tasks.filter(x => x && typeof x.text === "string").map(cleanTask);
+  people = [...new Set(people.map(p => String(p).trim().slice(0,20)).filter(Boolean))];
+}
+function cleanTask(x){
+  return {
+    id: x.id || Date.now() + Math.random(),
+    text: String(x.text).slice(0,120),
+    room: ROOMS.some(R => R[0] === x.room) ? x.room : "Autre",
+    who: typeof x.who === "string" ? x.who : "",
+    repeat: REPEATS.hasOwnProperty(x.repeat) ? x.repeat : "none",
+    done: !!x.done,
+    doneKey: x.doneKey || null
+  };
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify({ tasks, people })); }
+  catch(e){ toast("Enregistrement impossible sur ce navigateur"); }
+}
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------- affichage ---------- */
+function fillSelects(){
+  const room = $("room"), who = $("who");
+  const rv = room.value, wv = who.value;
+  room.innerHTML = ""; who.innerHTML = "";
+  ROOMS.forEach(([n,e]) => { const o = document.createElement("option"); o.value = n; o.textContent = e + " " + n; room.appendChild(o); });
+  const o0 = document.createElement("option"); o0.value = ""; o0.textContent = "👤 Pour tous"; who.appendChild(o0);
+  people.forEach(p => { const o = document.createElement("option"); o.value = p; o.textContent = "👤 " + p; who.appendChild(o); });
+  if (rv) room.value = rv;
+  if (people.includes(wv)) who.value = wv;
+}
+function makeChip(label, on, fn){
+  const b = document.createElement("button");
+  b.className = "chip" + (on ? " on" : ""); b.textContent = label; b.onclick = fn;
+  return b;
+}
+function render(){
+  fillSelects();
+
+  // foyer
+  $("foyerTitle").textContent = "👥 Foyer" + (people.length ? " (" + people.length + ")" : "");
+  const f = $("foyer"); f.innerHTML = "";
+  people.forEach(p => {
+    const d = document.createElement("div"); d.className = "person";
+    const s = document.createElement("span"); s.textContent = p;
+    const x = document.createElement("button"); x.textContent = "✕"; x.setAttribute("aria-label","Retirer " + p);
+    x.onclick = () => {
+      people = people.filter(n => n !== p);
+      tasks.forEach(t => { if (t.who === p) t.who = ""; });
+      if (whoFilter === p) whoFilter = "Tous";
+      save(); render();
+    };
+    d.append(s, x); f.appendChild(d);
+  });
+
+  // filtres pièces
+  const chips = $("chips"); chips.innerHTML = "";
+  ["Toutes", ...ROOMS.map(r => r[0])].forEach(n => {
+    chips.appendChild(makeChip(n === "Toutes" ? "Toutes" : emoji(n) + " " + n, n === roomFilter, () => { roomFilter = n; render(); }));
+  });
+  // filtres personnes
+  const pc = $("peopleChips"); pc.innerHTML = "";
+  if (people.length){
+    ["Tous", ...people].forEach(n => {
+      pc.appendChild(makeChip(n === "Tous" ? "👥 Tous" : "👤 " + n, n === whoFilter, () => { whoFilter = n; render(); }));
+    });
+  }
+
+  // liste
+  const list = $("list"); list.innerHTML = "";
+  const shown = tasks.filter(t =>
+    (roomFilter === "Toutes" || t.room === roomFilter) &&
+    (whoFilter === "Tous" || t.who === whoFilter || t.who === ""));
+  if (!shown.length){
+    const e = document.createElement("div");
+    e.className = "empty"; e.textContent = "Rien ici pour l'instant ✨";
+    list.appendChild(e);
+  }
+  shown.forEach(t => {
+    const li = document.createElement("li");
+    li.className = "card" + (t.done ? " done" : "");
+    const c = document.createElement("button");
+    c.className = "check"; c.textContent = "✓"; c.setAttribute("aria-label","Terminé");
+    c.onclick = () => {
+      t.done = !t.done;
+      t.doneKey = t.done ? periodKey(t.repeat) : null;
+      save(); render();
+    };
+    const box = document.createElement("div"); box.className = "txt";
+    const b = document.createElement("b"); b.textContent = t.text;
+    const s = document.createElement("small");
+    let info = emoji(t.room) + " " + t.room;
+    if (t.who) info += " · 👤 " + t.who;
+    if (t.repeat !== "none") info += " · 🔁 " + REPEATS[t.repeat];
+    s.textContent = info;
+    box.append(b, s);
+    const d = document.createElement("button");
+    d.className = "del"; d.textContent = "✕"; d.setAttribute("aria-label","Supprimer");
+    d.onclick = () => { tasks = tasks.filter(x => x.id !== t.id); save(); render(); };
+    li.append(c, box, d);
+    list.appendChild(li);
+  });
+
+  // progression
+  const done = tasks.filter(t => t.done).length;
+  $("count").textContent = done + "/" + tasks.length;
+  const p = tasks.length ? done / tasks.length : 0;
+  $("arc").style.strokeDashoffset = 201.06 * (1 - p);
+}
+
+/* ---------- actions ---------- */
+function addTask(){
+  const text = $("text").value.trim();
+  if (!text) return toast("Écris d'abord une tâche");
+  tasks.unshift(cleanTask({ text, room: $("room").value, who: $("who").value, repeat: $("repeat").value }));
+  $("text").value = "";
+  save(); render();
+}
+$("add").onclick = addTask;
+$("text").addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+
+function addPerson(){
+  const n = $("newPerson").value.trim().slice(0,20);
+  if (!n) return;
+  if (people.some(p => p.toLowerCase() === n.toLowerCase())) return toast("Déjà dans le foyer");
+  people.push(n); $("newPerson").value = "";
+  save(); render();
+}
+$("addPerson").onclick = addPerson;
+$("newPerson").addEventListener("keydown", e => { if (e.key === "Enter") addPerson(); });
+
+$("reset").onclick = () => {
+  if (!tasks.some(t => t.done)) return toast("Rien à décocher");
+  tasks.forEach(t => { t.done = false; t.doneKey = null; }); save(); render(); toast("Tout est décoché");
+};
+
+$("export").onclick = () => {
+  const blob = new Blob([JSON.stringify({ tasks, people }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "ma-maison-" + dayKey(new Date()) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast("Sauvegarde téléchargée");
+};
+
+$("import").onclick = () => $("file").click();
+$("file").onchange = ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const d = JSON.parse(r.result);
+      const t = Array.isArray(d) ? d : d.tasks;
+      if (!Array.isArray(t)) throw 0;
+      tasks = t.filter(x => x && typeof x.text === "string").map(cleanTask);
+      people = Array.isArray(d.people) ? [...new Set(d.people.map(p => String(p).trim().slice(0,20)).filter(Boolean))] : [];
+      save(); render(); toast("Sauvegarde restaurée");
+    }catch(e){ toast("Fichier non valide"); }
+  };
+  r.readAsText(f); ev.target.value = "";
+};
+
+// remise à zéro automatique des tâches récurrentes (aussi quand on revient sur la page)
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ refreshRecurring(); render(); } });
+
+load(); refreshRecurring(); render();
+</script>
+</body>
+</html>
